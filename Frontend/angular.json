@@ -132,6 +132,7 @@
     }
   },
   "cli": {
+    "cache": { "enabled": false },
     "analytics": "a3bd7167-d0ee-4cf6-a277-a341106f7ed6"
   }
 }
