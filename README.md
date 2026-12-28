@@ -1,4 +1,12 @@
+[Türkçe](#tr) · [English](#english)
+
+<a id="tr"></a>
+
 # Görev Yönetim Sistemi
+
+[Etkileşimli önizleme](https://fatihbykll.github.io/demos/?id=tasks&lang=tr) · [Uygulama ekranı](https://fatihbykll.github.io/shots/angular.jpg)
+
+Önizleme, projenin bir özelliğini tarayıcıda örnek verilerle gösterir.
 
 MilSOFT yaz stajımda geliştirdiğim bu uygulama, ekiplerin görevleri dört sütunlu bir Kanban panosunda takip etmesini sağlar. Bir görevin durumu, yorumları ve ekleri aynı kart üzerinden yönetilir.
 
@@ -75,3 +83,34 @@ Elle kontrol için bir görev oluşturun, kartı başka bir sütuna taşıyın v
 ## Dağıtım
 
 [Docker Compose](docker-compose.yml) servisleri ve [dağıtım betiği](deploy.sh) ayrı olarak sunulur. Dağıtımdan önce alan adı, TLS ve ortam değişkenlerini kendi altyapınıza göre gözden geçirin. Yerel `.env` dosyanızı ve erişim bilgilerinizi paylaşmayın.
+
+---
+
+<a id="english"></a>
+
+## Task Management System
+
+[Interactive preview](https://fatihbykll.github.io/demos/?id=tasks&lang=en) · [App screenshot](https://fatihbykll.github.io/shots/angular.jpg)
+
+The preview uses sample data in your browser. It illustrates one workflow from the project.
+
+I built this Kanban application during my MilSOFT internship. Teams can assign tasks to categories, move cards, add attachments and comments, and receive live SignalR updates.
+
+### Local development
+
+Install .NET 10, dotnet-ef 10, Node.js 22, PostgreSQL 16 and Redis. Create a dedicated development database. In the API project's .NET User Secrets, set `ConnectionStrings:PostgresConnection`, `ConnectionStrings:RedisConnection` and a randomly generated `JwtSettings:SecretKey`. Keep credentials outside version control.
+
+```sh
+cd Backend
+dotnet restore TaskManagement.slnx
+dotnet ef database update --project TaskManagement.Infrastructure --startup-project TaskManagement.API
+dotnet run --project TaskManagement.API --launch-profile http
+```
+
+In a second terminal, run `npm ci` and `npm start` from [Frontend](Frontend/). New accounts receive the standard user role. Assign administrator privileges separately after verifying the account.
+
+### Verification
+
+Use a separate test database. From the repository root, run `dotnet test Backend/TaskManagement.Tests/TaskManagement.Tests.csproj` and `npm --prefix Frontend run build`. Move a card and refresh the board to check persistence. The [DTO mapping code](Backend/TaskManagement.Application/Mappings/DtoExtensions.cs) uses C# extension methods.
+
+[↑ Türkçe](#tr)
