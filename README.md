@@ -4,9 +4,9 @@
 
 # Görev Yönetim Sistemi
 
-[Etkileşimli önizleme](https://fatihbykll.github.io/demos/?id=tasks&lang=tr) · [Uygulama ekranı](https://fatihbykll.github.io/shots/angular.jpg)
+[Canlı demo](https://fatihbykll.github.io/apps/tasks/) · [Uygulama ekranı](https://fatihbykll.github.io/shots/angular.jpg)
 
-Önizleme, projenin bir özelliğini tarayıcıda örnek verilerle gösterir.
+Angular ile görev oluştur, düzenle ve Kanban panosunda taşı. Kayıtlar bu tarayıcıda kalır. .NET sunucusu, dosya yükleme ve ekip senkronizasyonu bu sürümde kapalıdır.
 
 MilSOFT yaz stajımda geliştirdiğim bu uygulama, ekiplerin görevleri dört sütunlu bir Kanban panosunda takip etmesini sağlar. Bir görevin durumu, yorumları ve ekleri aynı kart üzerinden yönetilir.
 
@@ -90,9 +90,9 @@ Elle kontrol için bir görev oluşturun, kartı başka bir sütuna taşıyın v
 
 ## Task Management System
 
-[Interactive preview](https://fatihbykll.github.io/demos/?id=tasks&lang=en) · [App screenshot](https://fatihbykll.github.io/shots/angular.jpg)
+[Live demo](https://fatihbykll.github.io/apps/tasks/) · [App screenshot](https://fatihbykll.github.io/shots/angular.jpg)
 
-The preview uses sample data in your browser. It illustrates one workflow from the project.
+Create, edit and move tasks on the Angular Kanban board. Tasks stay in this browser. The .NET server, file uploads and team sync are disabled in this edition.
 
 I built this Kanban application during my MilSOFT internship. Teams can assign tasks to categories, move cards, add attachments and comments, and receive live SignalR updates.
 
