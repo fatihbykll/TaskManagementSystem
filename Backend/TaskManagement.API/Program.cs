@@ -124,7 +124,12 @@ try
 
 
     // ─── AutoMapper ───────────────────────────────────────────────────────────
-    builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
+    builder.Services.AddAutoMapper(cfg =>
+    {
+        var license = Environment.GetEnvironmentVariable("AUTOMAPPER_LICENSE_KEY");
+        if (!string.IsNullOrWhiteSpace(license))
+            cfg.LicenseKey = license;
+    }, typeof(MappingProfile).Assembly);
     // ─── API Versioning ────────────────────────────────────────────────────────
     builder.Services.AddApiVersioning(options =>
     {

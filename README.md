@@ -24,6 +24,8 @@ MilSOFT yaz stajımda geliştirdiğim bu uygulama, ekiplerin görevleri dört s�
 
 ## Yerel geliştirme
 
+AutoMapper 15 için [lisans koşullarını](https://docs.automapper.io/en/stable/15.0-Upgrade-Guide.html) kontrol edin. API, lisans anahtarını `AUTOMAPPER_LICENSE_KEY` ortam değişkeninden okur. Anahtarı kaynak koduna veya depodaki ayar dosyalarına yazmayın.
+
 .NET 10 SDK, `dotnet-ef` 10, Node.js 22, npm, PostgreSQL 16 ve Redis gerekir. Önce yerel bir PostgreSQL veritabanı oluşturun ve Redis’i başlatın.
 
 ```bash
