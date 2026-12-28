@@ -1,3 +1,6 @@
+using Microsoft.Extensions.DependencyInjection;
+using TaskManagement.Infrastructure.Data;
+using TaskManagement.Domain.Enums;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -8,11 +11,25 @@ namespace TaskManagement.Tests.Authorization;
 public class RoleAuthorizationTests : IClassFixture<TestWebApplicationFactory>
 {
     private readonly HttpClient _client;
-    public RoleAuthorizationTests(TestWebApplicationFactory factory) => _client = factory.CreateClient();
-    private async Task<string> GetTokenAsync(string email, string username)
+    private readonly TestWebApplicationFactory _factory;
+    public RoleAuthorizationTests(TestWebApplicationFactory factory)
+    {
+        _factory = factory;
+        _client = factory.CreateClient();
+    }
+    private async Task<string> GetTokenAsync(string email, string username, bool admin = false)
     {
         await _client.PostAsJsonAsync("/api/Auth/register",
             new { username, email, password = "Test1234!", firstName = "T", lastName = "U" });
+        if (admin)
+        {
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var account = db.Users.Single(x => x.Email == email);
+            account.Role.Should().Be(UserRole.User);
+            account.Role = UserRole.Admin;
+            await db.SaveChangesAsync();
+        }
         var r = await _client.PostAsJsonAsync("/api/Auth/login", new { email, password = "Test1234!" });
         var j = await r.Content.ReadFromJsonAsync<JsonElement>();
         return j.GetProperty("data").GetProperty("accessToken").GetString()!;
@@ -21,7 +38,7 @@ public class RoleAuthorizationTests : IClassFixture<TestWebApplicationFactory>
     public async Task Admin_Statistics_Returns200()
     {
         var uid = Guid.NewGuid().ToString("N")[..5];
-        var token = await GetTokenAsync("admin@milsoft.com", $"adm{uid}");
+        var token = await GetTokenAsync($"admin-{uid}@example.test", $"adm{uid}", admin: true);
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         var r = await _client.GetAsync("/api/Admin/statistics");
         r.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -33,7 +50,7 @@ public class RoleAuthorizationTests : IClassFixture<TestWebApplicationFactory>
     public async Task Admin_Users_Returns200WithList()
     {
         var uid = Guid.NewGuid().ToString("N")[..5];
-        var token = await GetTokenAsync("admin@milsoft.com", $"adm2{uid}");
+        var token = await GetTokenAsync($"admin-{uid}@example.test", $"adm{uid}", admin: true);
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         var r = await _client.GetAsync("/api/Admin/users");
         r.StatusCode.Should().Be(HttpStatusCode.OK);

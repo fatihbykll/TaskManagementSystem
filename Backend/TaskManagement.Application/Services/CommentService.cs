@@ -1,4 +1,4 @@
-using AutoMapper;
+using TaskManagement.Application.Mappings;
 using TaskManagement.Application.DTOs;
 using TaskManagement.Application.Interfaces;
 using TaskManagement.Application.Wrappers;
@@ -13,12 +13,10 @@ namespace TaskManagement.Application.Services;
 public class CommentService : ICommentService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
 
-    public CommentService(IUnitOfWork unitOfWork, IMapper mapper)
+    public CommentService(IUnitOfWork unitOfWork)
     {
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
     }
 
     public async Task<ApiResponse<IEnumerable<CommentDto>>> GetCommentsByTaskIdAsync(
@@ -35,7 +33,7 @@ public class CommentService : ICommentService
             .FindAsync(c => c.TaskId == taskId, cancellationToken);
 
         return ApiResponse<IEnumerable<CommentDto>>.SuccessResult(
-            _mapper.Map<IEnumerable<CommentDto>>(comments.OrderByDescending(c => c.CreatedAt)));
+            comments.OrderByDescending(c => c.CreatedAt).Select(x => x.ToDto()).ToList());
     }
 
     public async Task<ApiResponse<CommentDto>> AddCommentAsync(
@@ -61,7 +59,7 @@ public class CommentService : ICommentService
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<CommentDto>.SuccessResult(
-            _mapper.Map<CommentDto>(comment), "Yorum başarıyla eklendi.");
+            comment.ToDto(), "Yorum başarıyla eklendi.");
     }
 
     public async Task<ApiResponse<bool>> DeleteCommentAsync(

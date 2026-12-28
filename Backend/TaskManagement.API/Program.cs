@@ -23,7 +23,6 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
 using TaskManagement.Application.Interfaces;
-using TaskManagement.Application.Mappings;
 using TaskManagement.Application.Services;
 using TaskManagement.Application.Settings;
 // AppSettings using mevcut
@@ -63,7 +62,6 @@ try
         }
     });
     // ─── JWT: Strongly-typed config binding ───────────────────────────────────
-    builder.Services.Configure<AppSettings>(o => o.AdminEmail = builder.Configuration["AdminEmail"] ?? string.Empty);
     builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
     var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>()!;
     var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecretKey));
@@ -123,13 +121,6 @@ try
     builder.Services.AddScoped<IRecurringTaskGeneratorJob, RecurringTaskGeneratorJob>();
 
 
-    // ─── AutoMapper ───────────────────────────────────────────────────────────
-    builder.Services.AddAutoMapper(cfg =>
-    {
-        var license = Environment.GetEnvironmentVariable("AUTOMAPPER_LICENSE_KEY");
-        if (!string.IsNullOrWhiteSpace(license))
-            cfg.LicenseKey = license;
-    }, typeof(MappingProfile).Assembly);
     // ─── API Versioning ────────────────────────────────────────────────────────
     builder.Services.AddApiVersioning(options =>
     {
@@ -156,13 +147,16 @@ try
     });
 
     // ─── Hangfire Background Jobs ─────────────────────────────────────────────
-    var connectionString = builder.Configuration.GetConnectionString("PostgresConnection");
-    builder.Services.AddHangfire(config =>
-        config.SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
-              .UseSimpleAssemblyNameTypeSerializer()
-              .UseRecommendedSerializerSettings()
-              .UsePostgreSqlStorage(options => options.UseNpgsqlConnection(connectionString)));
-    builder.Services.AddHangfireServer();
+    if (!builder.Environment.IsEnvironment("Testing"))
+    {
+        var connectionString = builder.Configuration.GetConnectionString("PostgresConnection");
+        builder.Services.AddHangfire(config =>
+            config.SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+                  .UseSimpleAssemblyNameTypeSerializer()
+                  .UseRecommendedSerializerSettings()
+                  .UsePostgreSqlStorage(options => options.UseNpgsqlConnection(connectionString)));
+        builder.Services.AddHangfireServer();
+    }
 
     // ─── SignalR ──────────────────────────────────────────────────────────────
     builder.Services.AddSignalR();
@@ -293,21 +287,24 @@ try
     app.UseAuthentication();
     app.UseAuthorization();
     // ─── Hangfire Dashboard ve Job Tanımlaması ────────────────────────────────
-    app.UseHangfireDashboard("/hangfire", new DashboardOptions
+    if (!app.Environment.IsEnvironment("Testing"))
     {
-        Authorization = new[] { new Hangfire.Dashboard.LocalRequestsOnlyAuthorizationFilter() }
-    });
+        app.UseHangfireDashboard("/hangfire", new DashboardOptions
+        {
+            Authorization = new[] { new Hangfire.Dashboard.LocalRequestsOnlyAuthorizationFilter() }
+        });
 
-    RecurringJob.AddOrUpdate<IRecurringTaskGeneratorJob>(
-        "recurring-task-generator",
-        job => job.ExecuteAsync(CancellationToken.None),
-        Cron.Daily);
+        RecurringJob.AddOrUpdate<IRecurringTaskGeneratorJob>(
+            "recurring-task-generator",
+            job => job.ExecuteAsync(CancellationToken.None),
+            Cron.Daily);
 
 
-    RecurringJob.AddOrUpdate<IInactiveUserReminderJob>(
-        "inactive-user-reminder",
-        job => job.ExecuteAsync(CancellationToken.None),
-        Cron.Daily);
+        RecurringJob.AddOrUpdate<IInactiveUserReminderJob>(
+            "inactive-user-reminder",
+            job => job.ExecuteAsync(CancellationToken.None),
+            Cron.Daily);
+    }
 
     if (!app.Environment.IsEnvironment("Testing")) app.UseRateLimiter();
     app.MapControllers();

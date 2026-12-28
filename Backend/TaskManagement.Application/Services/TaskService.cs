@@ -1,4 +1,4 @@
-using AutoMapper;
+using TaskManagement.Application.Mappings;
 using TaskManagement.Application.Common;
 using TaskManagement.Application.DTOs;
 using TaskManagement.Application.Interfaces;
@@ -15,12 +15,10 @@ namespace TaskManagement.Application.Services;
 public class TaskService : ITaskService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
 
-    public TaskService(IUnitOfWork unitOfWork, IMapper mapper)
+    public TaskService(IUnitOfWork unitOfWork)
     {
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
     }
 
     public async Task<ApiResponse<PagedResponse<TaskItemDto>>> GetTasksByUserIdAsync(
@@ -62,7 +60,7 @@ public class TaskService : ITaskService
 
         return ApiResponse<PagedResponse<TaskItemDto>>.SuccessResult(new PagedResponse<TaskItemDto>
         {
-            Data = _mapper.Map<IEnumerable<TaskItemDto>>(items),
+            Data = items.Select(x => x.ToDto()).ToList(),
             TotalCount = totalCount,
             PageNumber = filter.PageNumber,
             PageSize = filter.PageSize
@@ -79,7 +77,7 @@ public class TaskService : ITaskService
         if (task == null)
             return ApiResponse<TaskItemDto>.FailResult("Görev bulunamadı.");
 
-        return ApiResponse<TaskItemDto>.SuccessResult(_mapper.Map<TaskItemDto>(task));
+        return ApiResponse<TaskItemDto>.SuccessResult(task.ToDto());
     }
 
     public async Task<ApiResponse<TaskItemDto>> CreateTaskAsync(
@@ -137,7 +135,7 @@ public class TaskService : ITaskService
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<TaskItemDto>.SuccessResult(
-            _mapper.Map<TaskItemDto>(task), "Görev başarıyla oluşturuldu.");
+            task.ToDto(), "Görev başarıyla oluşturuldu.");
     }
 
     public async Task<ApiResponse<TaskItemDto>> UpdateTaskAsync(
@@ -192,7 +190,7 @@ public class TaskService : ITaskService
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<TaskItemDto>.SuccessResult(
-            _mapper.Map<TaskItemDto>(task), "Görev başarıyla güncellendi.");
+            task.ToDto(), "Görev başarıyla güncellendi.");
     }
 
     public async Task<ApiResponse<bool>> DeleteTaskAsync(
@@ -241,7 +239,7 @@ public class TaskService : ITaskService
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<TaskItemDto>.SuccessResult(
-            _mapper.Map<TaskItemDto>(task), "Görev durumu güncellendi.");
+            task.ToDto(), "Görev durumu güncellendi.");
     }
 
     public async Task<ApiResponse<TaskStatisticsDto>> GetStatisticsAsync(
@@ -293,6 +291,6 @@ public class TaskService : ITaskService
             .GetPagedAsync(query, 1, 50, cancellationToken);
 
         return ApiResponse<IEnumerable<TaskItemDto>>.SuccessResult(
-            _mapper.Map<IEnumerable<TaskItemDto>>(tasks.Items));
+            tasks.Items.Select(x => x.ToDto()).ToList());
     }
 }

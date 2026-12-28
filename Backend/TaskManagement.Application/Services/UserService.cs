@@ -1,6 +1,4 @@
-using AutoMapper;
-using Microsoft.Extensions.Options;
-using TaskManagement.Application.Settings;
+using TaskManagement.Application.Mappings;
 using TaskManagement.Domain.Enums;
 using TaskManagement.Application.DTOs;
 using TaskManagement.Application.Interfaces;
@@ -11,20 +9,14 @@ namespace TaskManagement.Application.Services;
 public class UserService : IUserService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
-    private readonly AppSettings _appSettings;
     private readonly IJwtService _jwtService;
     private readonly IEmailService _emailService;
     public UserService(
         IUnitOfWork unitOfWork,
-        IMapper mapper,
-        IOptions<AppSettings> appSettings,
         IJwtService jwtService,
         IEmailService emailService)
     {
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
-        _appSettings = appSettings.Value;
         _jwtService = jwtService;
         _emailService = emailService;
     }
@@ -47,12 +39,11 @@ public class UserService : IUserService
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow,
             IsActive = true,
-            Role = dto.Email.Equals(_appSettings.AdminEmail ?? "", StringComparison.OrdinalIgnoreCase)
-                   ? UserRole.Admin : UserRole.User
+            Role = UserRole.User
         };
         await repo.AddAsync(user, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<UserDto>.SuccessResult(_mapper.Map<UserDto>(user), "Kullanıcı başarıyla oluşturuldu.");
+        return ApiResponse<UserDto>.SuccessResult(user.ToDto(), "Kullanıcı başarıyla oluşturuldu.");
     }
     public async Task<ApiResponse<TokenDto>> LoginAsync(
         LoginDto dto, CancellationToken cancellationToken = default)
@@ -67,7 +58,7 @@ public class UserService : IUserService
         user.LastLoginAt = DateTime.UtcNow;
         _unitOfWork.Repository<User>().Update(user);
         // Access token üret
-        var userDto = _mapper.Map<UserDto>(user);
+        var userDto = user.ToDto();
         var token = _jwtService.GenerateToken(userDto);
         // Refresh token oluştur ve kaydet
         var refreshTokenValue = _jwtService.GenerateRefreshToken();
@@ -101,7 +92,7 @@ public class UserService : IUserService
         tokenEntity.RevokedAt = DateTime.UtcNow;
         _unitOfWork.Repository<RefreshToken>().Update(tokenEntity);
         // Yeni token çifti üret
-        var userDto = _mapper.Map<UserDto>(user);
+        var userDto = user.ToDto();
         var newToken = _jwtService.GenerateToken(userDto);
         var newRefreshValue = _jwtService.GenerateRefreshToken();
         var newRefreshToken = new RefreshToken
@@ -180,7 +171,7 @@ public class UserService : IUserService
     {
         var user = await _unitOfWork.Repository<User>().GetByIdAsync(userId, cancellationToken);
         if (user == null) return ApiResponse<UserDto>.FailResult("Kullanıcı bulunamadı.");
-        return ApiResponse<UserDto>.SuccessResult(_mapper.Map<UserDto>(user));
+        return ApiResponse<UserDto>.SuccessResult(user.ToDto());
     }
     public async Task<ApiResponse<UserDto>> UpdateProfileAsync(
         Guid userId, UpdateUserDto dto, CancellationToken cancellationToken = default)
@@ -199,7 +190,7 @@ public class UserService : IUserService
         user.UpdatedAt = DateTime.UtcNow;
         repo.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<UserDto>.SuccessResult(_mapper.Map<UserDto>(user), "Profil başarıyla güncellendi.");
+        return ApiResponse<UserDto>.SuccessResult(user.ToDto(), "Profil başarıyla güncellendi.");
     }
     public async Task<ApiResponse<bool>> DeactivateAsync(
         Guid userId, CancellationToken cancellationToken = default)

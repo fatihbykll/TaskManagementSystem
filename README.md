@@ -24,7 +24,7 @@ MilSOFT yaz stajımda geliştirdiğim bu uygulama, ekiplerin görevleri dört s�
 
 ## Yerel geliştirme
 
-AutoMapper 15 için [lisans koşullarını](https://docs.automapper.io/en/stable/15.0-Upgrade-Guide.html) kontrol edin. API, lisans anahtarını `AUTOMAPPER_LICENSE_KEY` ortam değişkeninden okur. Anahtarı kaynak koduna veya depodaki ayar dosyalarına yazmayın.
+DTO dönüşümleri [C# uzantı metotları](Backend/TaskManagement.Application/Mappings/DtoExtensions.cs) ile yapılır. Ek lisans veya anahtar gerekmez.
 
 .NET 10 SDK, `dotnet-ef` 10, Node.js 22, npm, PostgreSQL 16 ve Redis gerekir. Önce yerel bir PostgreSQL veritabanı oluşturun ve Redis’i başlatın.
 
@@ -41,7 +41,6 @@ API projesinin yerel **.NET User Secrets** alanında aşağıdaki ayarları tan�
 | `ConnectionStrings:PostgresConnection` | Oluşturduğunuz veritabanının bağlantı bilgisi |
 | `ConnectionStrings:RedisConnection` | Yerel Redis adresi |
 | `JwtSettings:SecretKey` | Geliştirme ortamına özgü, rastgele üretilmiş imzalama anahtarı |
-| `AdminEmail` | Yerel yönetici hesabının e-posta adresi |
 
 `Backend` dizininde veritabanı şemasını uygulayın ve API’yi başlatın.
 
@@ -59,6 +58,8 @@ npm start
 ```
 
 [Arayüz](http://localhost:4200) · [Swagger](http://localhost:5116/swagger) · [Servis durumu](http://localhost:5116/health)
+
+Yeni hesaplar standart kullanıcı rolüyle açılır. Yönetici yetkisini yalnızca kimliğini doğruladığınız bir hesaba, yetkili veritabanı yönetimi üzerinden verin. Önceden atanmış yönetici rollerini ayrıca gözden geçirin.
 
 ## Doğrulama
 

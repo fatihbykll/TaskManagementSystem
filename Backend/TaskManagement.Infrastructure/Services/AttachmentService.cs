@@ -1,4 +1,4 @@
-using AutoMapper;
+using TaskManagement.Application.Mappings;
 using TaskManagement.Application.DTOs;
 using TaskManagement.Application.Interfaces;
 using TaskManagement.Application.Models;
@@ -15,7 +15,6 @@ namespace TaskManagement.Infrastructure.Services;
 public class AttachmentService : IAttachmentService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
 
     private const long MaxFileSizeBytes = 10 * 1024 * 1024; // 10 MB
 
@@ -35,10 +34,9 @@ public class AttachmentService : IAttachmentService
         "text/plain"
     };
 
-    public AttachmentService(IUnitOfWork unitOfWork, IMapper mapper)
+    public AttachmentService(IUnitOfWork unitOfWork)
     {
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
     }
 
     /// <summary>
@@ -66,7 +64,7 @@ public class AttachmentService : IAttachmentService
             .FindAsync(a => a.TaskId == taskId, cancellationToken);
 
         return ApiResponse<IEnumerable<TaskAttachmentDto>>.SuccessResult(
-            _mapper.Map<IEnumerable<TaskAttachmentDto>>(attachments));
+            attachments.Select(x => x.ToDto()).ToList());
     }
 
     public async Task<ApiResponse<TaskAttachmentDto>> UploadAttachmentAsync(
@@ -114,7 +112,7 @@ public class AttachmentService : IAttachmentService
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<TaskAttachmentDto>.SuccessResult(
-            _mapper.Map<TaskAttachmentDto>(attachment), "Dosya başarıyla yüklendi.");
+            attachment.ToDto(), "Dosya başarıyla yüklendi.");
     }
 
     public async Task<ApiResponse<(string FilePath, string ContentType, string FileName)>> GetAttachmentFileAsync(
